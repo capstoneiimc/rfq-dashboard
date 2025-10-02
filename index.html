@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>RFQ Dashboard — HTMX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; }
+    .card { background: white; border: 1px solid #e5e7eb; border-radius: 1rem; }
+    .tile { transition: transform .15s ease, box-shadow .15s ease; }
+    .tile:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.06); }
+    .badge { padding: 2px 6px; border-radius: 8px; font-size: 12px; }
+  </style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+  <header class="bg-white border-b">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded-full bg-black"></div>
+        <h1 class="text-xl font-semibold">RFQ Dashboard (HTMX)</h1>
+      </div>
+      <nav class="text-sm space-x-4">
+        <a class="hover:underline" href="silo-hub.html">Silo Hub</a>
+        <a class="hover:underline" href="#">RFQs</a>
+        <a class="hover:underline" href="#">Vendors</a>
+        <a class="hover:underline font-medium" href="#">Analytics</a>
+        <a class="hover:underline" href="#">Risk Analysis</a>
+        <a class="hover:underline" href="#">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+             hx-get="/api/kpis" hx-trigger="load"
+             hx-target="#kpi-container" hx-swap="innerHTML">
+      <div id="kpi-container" class="contents">
+        <div class="card tile p-4"><div class="text-xs text-neutral-500">Open RFQs</div><div class="text-2xl font-semibold">—</div></div>
+        <div class="card tile p-4"><div class="text-xs text-neutral-500">Vendor Response Rate</div><div class="text-2xl font-semibold">—</div></div>
+        <div class="card tile p-4"><div class="text-xs text-neutral-500">Average Lead Time</div><div class="text-2xl font-semibold">—</div></div>
+        <div class="card tile p-4"><div class="text-xs text-neutral-500">Savings vs Baseline</div><div class="text-2xl font-semibold">—</div></div>
+        <div class="card tile p-4"><div class="text-xs text-neutral-500">Compliance Alerts</div><div class="text-2xl font-semibold">—</div></div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-semibold text-sm">Supplier Prices vs BOQ Items</h2>
+          <div class="text-xs text-neutral-500">Live via HTMX</div>
+        </div>
+        <canvas id="chartBoq" height="180"></canvas>
+        <div class="flex justify-end mt-2">
+          <button class="text-xs border rounded px-2 py-1"
+                  hx-get="/api/chart-boq" hx-trigger="click"
+                  hx-target="#chart-script" hx-swap="outerHTML">Refresh Chart</button>
+        </div>
+        <div id="chart-script"></div>
+      </div>
+
+      <div class="card p-4"
+           hx-get="/api/vendor-performance" hx-trigger="load"
+           hx-target="#vendor-table" hx-swap="innerHTML">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-semibold text-sm">Vendor Performance</h2>
+          <div class="text-xs text-neutral-500">Weighted score</div>
+        </div>
+        <div id="vendor-table" class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-neutral-50">
+              <tr>
+                <th class="p-2 text-left">Vendor</th>
+                <th class="p-2 text-left">Technical</th>
+                <th class="p-2 text-left">Price</th>
+                <th class="p-2 text-left">Delivery</th>
+                <th class="p-2 text-left">Risk</th>
+                <th class="p-2 text-left">Overall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t"><td class="p-2" colspan="6">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card p-4"
+           hx-get="/api/risk" hx-trigger="load"
+           hx-target="#risk-panel" hx-swap="innerHTML">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-semibold text-sm">Risk Analysis (LLM)</h2>
+          <button class="text-xs border rounded px-2 py-1"
+                  hx-get="/api/risk" hx-target="#risk-panel" hx-swap="innerHTML">Refresh</button>
+        </div>
+        <div id="risk-panel">
+          <ul class="list-disc pl-5 text-sm"><li>Loading…</li></ul>
+        </div>
+      </div>
+
+      <div class="card p-4"
+           hx-get="/api/active-rfqs" hx-trigger="load"
+           hx-target="#rfq-table" hx-swap="innerHTML">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-semibold text-sm">Active RFQs</h2>
+          <div class="text-xs text-neutral-500">Due dates</div>
+        </div>
+        <div id="rfq-table" class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-neutral-50">
+              <tr>
+                <th class="p-2 text-left">RFQ</th>
+                <th class="p-2 text-left">Due</th>
+                <th class="p-2 text-left">Invited</th>
+                <th class="p-2 text-left">Responses</th>
+                <th class="p-2 text-left">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t"><td class="p-2" colspan="5">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex items-center gap-2 justify-end">
+      <button class="px-3 py-2 border rounded bg-white">Export Excel</button>
+      <button class="px-3 py-2 border rounded bg-white">Export PDF</button>
+      <button class="px-3 py-2 rounded bg-black text-white">Share Link</button>
+    </section>
+  </main>
+
+  <script>
+    // Mock endpoints so the file works locally. Replace with your n8n URLs.
+    (function mockHTMX(){
+      const originalFetch = window.fetch;
+      window.fetch = async (input, init) => {
+        const url = (typeof input === 'string') ? input : input.url;
+        if (url.endsWith('/api/kpis')) {
+          return new Response(`
+            <div class="card tile p-4"><div class="text-xs text-neutral-500">Open RFQs</div><div class="text-2xl font-semibold">12</div></div>
+            <div class="card tile p-4"><div class="text-xs text-neutral-500">Vendor Response Rate</div><div class="text-2xl font-semibold">78%</div></div>
+            <div class="card tile p-4"><div class="text-xs text-neutral-500">Average Lead Time</div><div class="text-2xl font-semibold">21 days</div></div>
+            <div class="card tile p-4"><div class="text-xs text-neutral-500">Savings vs Baseline</div><div class="text-2xl font-semibold">₹ 12.3 Cr</div></div>
+            <div class="card tile p-4"><div class="text-xs text-neutral-500">Compliance Alerts</div><div class="text-2xl font-semibold text-amber-600">5</div></div>
+          `, { headers: { 'Content-Type': 'text/html' } });
+        }
+        if (url.endsWith('/api/vendor-performance')) {
+          return new Response(`
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-neutral-50">
+                  <tr>
+                    <th class="p-2 text-left">Vendor</th>
+                    <th class="p-2 text-left">Technical</th>
+                    <th class="p-2 text-left">Price</th>
+                    <th class="p-2 text-left">Delivery</th>
+                    <th class="p-2 text-left">Risk</th>
+                    <th class="p-2 text-left">Overall</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-t hover:bg-neutral-50"><td class="p-2">Acme Electricals</td><td class="p-2">82%</td><td class="p-2">88%</td><td class="p-2">75%</td><td class="p-2">Low</td><td class="p-2 font-semibold">84</td></tr>
+                  <tr class="border-t hover:bg-neutral-50"><td class="p-2">VoltMax</td><td class="p-2">78%</td><td class="p-2">92%</td><td class="p-2">68%</td><td class="p-2">Medium</td><td class="p-2 font-semibold">81</td></tr>
+                  <tr class="border-t hover:bg-neutral-50"><td class="p-2">LuminaTech</td><td class="p-2">88%</td><td class="p-2">83%</td><td class="p-2">72%</td><td class="p-2">Low</td><td class="p-2 font-semibold">83</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `, { headers: { 'Content-Type': 'text/html' } });
+        }
+        if (url.endsWith('/api/risk')) {
+          return new Response(`
+            <ul class="list-disc pl-5 text-sm">
+              <li>Lead time deviation on 2 bids (Item 19)</li>
+              <li>Payment clause mismatch (GCC 3.2) for Vendor B</li>
+              <li>Missing BIS certificate in one submission</li>
+            </ul>
+            <div class="mt-3 text-sm">
+              <div class="font-medium">Recommendations</div>
+              <ul class="list-disc pl-5">
+                <li>Raise clarification on Item 19 deviation.</li>
+                <li>Consider alternate supplier for copper cabling.</li>
+              </ul>
+            </div>
+          `, { headers: { 'Content-Type': 'text/html' } });
+        }
+        if (url.endsWith('/api/active-rfqs')) {
+          return new Response(`
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-neutral-50">
+                  <tr>
+                    <th class="p-2 text-left">RFQ</th>
+                    <th class="p-2 text-left">Due</th>
+                    <th class="p-2 text-left">Invited</th>
+                    <th class="p-2 text-left">Responses</th>
+                    <th class="p-2 text-left">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="border-t hover:bg-neutral-50"><td class="p-2">RFQ-221</td><td class="p-2">12 Sep, 17:00 IST</td><td class="p-2">8</td><td class="p-2">6</td><td class="p-2"><span class="badge bg-amber-100 text-amber-700">Open</span></td></tr>
+                  <tr class="border-t hover:bg-neutral-50"><td class="p-2">RFQ-224</td><td class="p-2">18 Sep, 17:00 IST</td><td class="p-2">5</td><td class="p-2">2</td><td class="p-2"><span class="badge bg-amber-100 text-amber-700">Open</span></td></tr>
+                  <tr class="border-t hover:bg-neutral-50"><td class="p-2">RFQ-210</td><td class="p-2">Closed</td><td class="p-2">11</td><td class="p-2">9</td><td class="p-2"><span class="badge bg-green-100 text-green-700">Awarded</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          `, { headers: { 'Content-Type': 'text/html' } });
+        }
+        if (url.endsWith('/api/chart-boq')) {
+          const html = `<script id="chart-script">
+            (function(){
+              const ctx = document.getElementById('chartBoq').getContext('2d');
+              if(window._boqChart){ window._boqChart.destroy(); }
+              window._boqChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                  labels: ['Item 1','Item 2','Item 3','Item 4','Item 5'],
+                  datasets: [
+                    { label: 'Acme',    data: [120,150,90,180,140] },
+                    { label: 'VoltMax', data: [110,160,100,170,135] },
+                    { label: 'Lumina',  data: [130,145,95,165,150] }
+                  ]
+                },
+                options: {
+                  responsive: true,
+                  plugins: { legend: { position: 'bottom' } },
+                  scales: { y: { beginAtZero: true, title: { display: true, text: '₹ per unit' } } }
+                }
+              });
+            })();
+          </script>`;
+          return new Response(html, { headers: { 'Content-Type': 'text/html' } });
+        }
+        return originalFetch(input, init);
+      };
+    })();
+
+    // Initial chart so the page looks alive before any refresh
+    (function initChart(){
+      const ctx = document.getElementById('chartBoq').getContext('2d');
+      window._boqChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Item 1','Item 2','Item 3','Item 4','Item 5'],
+          datasets: [
+            { label: 'Acme',    data: [120,150,90,180,140] },
+            { label: 'VoltMax', data: [110,160,100,170,135] },
+            { label: 'Lumina',  data: [130,145,95,165,150] }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { y: { beginAtZero: true, title: { display: true, text: '₹ per unit' } } }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

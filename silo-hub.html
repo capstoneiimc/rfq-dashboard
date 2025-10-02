@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Milestone 1 — Silo Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; }
+  .tile:hover { transform: translateY(-2px); transition: transform .15s ease; }
+  .icon { width: 36px; height: 36px; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+  <header class="bg-white border-b">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <h1 class="text-xl font-semibold">Milestone 1 — Silo Hub</h1>
+      <nav class="text-sm">
+        <a href="index.html" class="mr-4 hover:underline">Dashboard</a>
+        <a href="#inputs" class="mr-4 hover:underline">Bid Inputs</a>
+        <a href="#credentials" class="mr-4 hover:underline">Sub‑contractors</a>
+        <a href="#vector" class="mr-4 hover:underline">Vectorized Data</a>
+        <a href="#dashboard" class="mr-4 hover:underline">Computed Dashboard</a>
+        <a href="#llm" class="hover:underline">LLM Interface</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+    <section>
+      <p class="text-sm text-neutral-600">Five silos. Click a tile to jump to its section.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-3">
+        <a href="#inputs" class="tile block p-5 bg-white border rounded-2xl shadow-sm hover:shadow">
+          <div class="flex items-center gap-3">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M4 4h10l6 6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke-width="1.5"/>
+              <path d="M14 4v6h6" stroke-width="1.5"/>
+            </svg>
+            <div>
+              <div class="font-semibold">Bid Inputs from Client</div>
+              <div class="text-sm text-neutral-600">BOQ • GCC • Drawings • Tech Specs</div>
+            </div>
+          </div>
+        </a>
+        <a href="#credentials" class="tile block p-5 bg-white border rounded-2xl shadow-sm hover:shadow">
+          <div class="flex items-center gap-3">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="8" r="4" stroke-width="1.5"/>
+              <path d="M4 20a8 8 0 0 1 16 0" stroke-width="1.5"/>
+            </svg>
+            <div>
+              <div class="font-semibold">Sub‑contractor Credentials</div>
+              <div class="text-sm text-neutral-600">Agency • GST • Services • Turnover • Profile</div>
+            </div>
+          </div>
+        </a>
+        <a href="#vector" class="tile block p-5 bg-white border rounded-2xl shadow-sm hover:shadow">
+          <div class="flex items-center gap-3">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M3 7h18M3 12h18M3 17h18" stroke-width="1.5"/>
+              <circle cx="8" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="17" r="1.5"/>
+            </svg>
+            <div>
+              <div class="font-semibold">Vectorized Data</div>
+              <div class="text-sm text-neutral-600">Finance • Technical • Contractual (Risk)</div>
+            </div>
+          </div>
+        </a>
+        <a href="#dashboard" class="tile block p-5 bg-white border rounded-2xl shadow-sm hover:shadow">
+          <div class="flex items-center gap-3">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <rect x="3" y="3" width="18" height="14" rx="2" stroke-width="1.5"/>
+              <path d="M7 13V9M12 13V6M17 13v-3" stroke-width="1.5"/>
+              <path d="M8 21h8" stroke-width="1.5"/>
+            </svg>
+            <div>
+              <div class="font-semibold">Computed Data Dashboard</div>
+              <div class="text-sm text-neutral-600">Supplier prices vs BOQ items</div>
+            </div>
+          </div>
+        </a>
+        <a href="#llm" class="tile block p-5 bg-white border rounded-2xl shadow-sm hover:shadow">
+          <div class="flex items-center gap-3">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M12 3a9 9 0 0 0 0 18h7l-2.5-2.5" stroke-width="1.5"/>
+              <circle cx="9" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="15" cy="12" r="1"/>
+            </svg>
+            <div>
+              <div class="font-semibold">LLM Interface</div>
+              <div class="text-sm text-neutral-600">Prompt domain-specific risk analysis</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="inputs" class="p-5 bg-white border rounded-2xl shadow-sm">
+      <h2 class="text-lg font-semibold">Silo 1 — Bid Inputs from Client</h2>
+      <p class="text-sm text-neutral-700 mt-1">Accepted formats: PDF, DOCX, XLSX/CSV, DWG/DXF (metadata only). Storage: MinIO. Index: text + table OCR.</p>
+      <ul class="list-disc pl-6 text-sm mt-2">
+        <li>BOQ (XLSX/CSV): validate headers, UOM, quantities.</li>
+        <li>GCC / Contract: clause tagging for risk.</li>
+        <li>Drawings (PDF/DWG): preview PDFs; store DWG as binary.</li>
+        <li>Technical Specs: section tagging, standard references (IS/IEC).</li>
+      </ul>
+    </section>
+
+    <section id="credentials" class="p-5 bg-white border rounded-2xl shadow-sm">
+      <h2 class="text-lg font-semibold">Silo 2 — Sub‑contractor Credentials</h2>
+      <p class="text-sm text-neutral-700 mt-1">Entity master for vendors/agencies.</p>
+      <ul class="list-disc pl-6 text-sm mt-2">
+        <li>Fields: Name, Address, GSTIN, Services, Turnover, Technical profile, Contacts.</li>
+        <li>Uploads: ISO/BIS certificates, past POs, references (PDF).</li>
+        <li>Status: Verified / Pending / Expired certificates.</li>
+      </ul>
+    </section>
+
+    <section id="vector" class="p-5 bg-white border rounded-2xl shadow-sm">
+      <h2 class="text-lg font-semibold">Silo 3 — Vectorized Data</h2>
+      <p class="text-sm text-neutral-700 mt-1">Cleaned, schema-validated tables + embeddings for search.</p>
+      <ul class="list-disc pl-6 text-sm mt-2">
+        <li>Finance vectors: prices, taxes, logistics.</li>
+        <li>Technical vectors: specs, ratings, standards, BoQ mapping.</li>
+        <li>Contractual vectors: clauses, obligations, risks.</li>
+      </ul>
+    </section>
+
+    <section id="dashboard" class="p-5 bg-white border rounded-2xl shadow-sm">
+      <h2 class="text-lg font-semibold">Silo 4 — Computed Data Dashboard</h2>
+      <p class="text-sm text-neutral-700 mt-1">Compare raw‑material supplier prices against BOQ items.</p>
+      <ul class="list-disc pl-6 text-sm mt-2">
+        <li>KPIs: min/avg/max price by item & vendor, variance vs baseline.</li>
+        <li>Filters: Region, Vendor, Effective dates.</li>
+        <li>Exports: CSV/XLSX; Snapshot PDF.</li>
+      </ul>
+    </section>
+
+    <section id="llm" class="p-5 bg-white border rounded-2xl shadow-sm">
+      <h2 class="text-lg font-semibold">Silo 5 — LLM Interface</h2>
+      <p class="text-sm text-neutral-700 mt-1">Prompt with project context to obtain risk analysis & highlights.</p>
+      <ul class="list-disc pl-6 text-sm mt-2">
+        <li>Inputs: Spec/contract snippets, vendor deltas, price variance.</li>
+        <li>Outputs: Risk flags (safety/commercial), clarifications to raise, alternates to consider.</li>
+        <li>Guardrails: citation to source docs, prompt templates.</li>
+      </ul>
+    </section>
+
+    <footer class="text-xs text-neutral-500 text-center py-8">
+      Milestone 1 prototype — free stack, static HTML. Replace sections with live data later.
+    </footer>
+  </main>
+</body>
+</html>
